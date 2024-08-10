@@ -2,7 +2,7 @@
 
 Here are a few code snippets used during development to test Docker images.
 
-Make sure to add necessary environment variables as described in the the [`DEPLOYMENT.md`](https://github.com/recontentapp/recontentapp/blob/master/DEPLOYMENT.md) guide.
+Make sure to add necessary environment variables as described in the [`docs/self-hosting/running-recontent.app.md`](https://github.com/recontentapp/recontentapp/blob/master/docs/self-hosting/running-recontent.app.md) guide.
 
 ```sh
 # Build app image

@@ -20,7 +20,7 @@
 
 Recontent.app is packaged using Docker. It can be deployed on any cloud provider that supports Docker containers & postgres databases.
 
-To learn more about how to run Recontent.app on your machine or how to deploy it in the Cloud, visit the [`DEPLOYMENT.md`](https://github.com/recontentapp/recontentapp/blob/master/DEPLOYMENT.md) guide.
+To learn more about how to run Recontent.app on your machine or how to deploy it in the Cloud, visit the [`docs/self-hosting`](https://github.com/recontentapp/recontentapp/blob/master/docs/self-hosting) folder.
 
 ## Try it live!
 
