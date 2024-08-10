@@ -1,13 +1,6 @@
-# Deploying Recontent.app
+# Running Recontent.app
 
-Recontent.app is meant to be deployed directly to a remote environment. If you want to run Recontent.app locally, check out the [`CONTRIBUTING.md`](https://github.com/recontentapp/recontentapp/blob/master/CONTRIBUTING.md) guide.
-
-## Requirements
-
-- A Postgres database (13 or above)
-- An environment that supports Docker applications
-
-## Setting up the database
+### Setting up the database
 
 Recontent.app uses [Prisma](https://prisma.io/) to manage its DB schema & migrations. A `recontentapp-migrate` docker image is available to migrate an existing Recontent.app database or a fresh one.
 
@@ -21,10 +14,9 @@ docker run --env DATABASE_URL="postgres://postgres:postgres@host.docker.internal
 
 If your database is accessible from the Internet, these commands can be run from your computer by making sure the `DATABASE_URL` environment variable is correct. For more advanced contexts, this Docker image can be used to spawn a container on each deployment or app restart.
 
-> [!NOTE]
 > On Apple Silicon processors, you might need to use `export DOCKER_DEFAULT_PLATFORM=linux/amd64`
 
-## Running the app
+### Running the app
 
 Apart from its database, Recontent.app is packaged as a single Docker image that can be executed on Cloud services like AWS ECS, Digital Ocean or Google Cloud Platform.
 
@@ -36,7 +28,7 @@ docker pull recontentapp/recontentapp:0.6.0
 docker run -p 127.0.0.1:8080:8080/tcp --env DATABASE_URL="postgres://postgres:postgres@host.docker.internal:6033/recontentapp" recontentapp/recontentapp:0.6.0
 ```
 
-### Environment variables
+#### Environment variables
 
 Here's the full list of environment variables that need to be passed to the application container to run successfully.
 
@@ -78,42 +70,42 @@ Here's the full list of environment variables that need to be passed to the appl
 
 You can choose to disable workspace creation on your Recontent.app instance. Once the first user signs up & creates a first workspace, it's no longer possible to create a new one for new users.
 
-### Google sign-in with Google OAuth2 application
+#### Google sign-in with Google OAuth2 application
 
 Recontent.app supports logging in users using Google accounts through OAuth2.
 
 To set it up, follow the next steps:
 
-- Create a project on Google Cloud Console
-- Go to "APIs & Services"
-- Click "OAuth consent screen" & set it up based on your needs (internal or external)
-- Click "Add or remove scopes" & add the following ones:
-  - `userinfo.email`
-  - `userinfo.profile`
-- Click "Credentials" > "Create credentials"
-  - Select "OAuth client ID"
-  - Select "Web application" as application type
-  - Add authorized JavaScript origins based on your Recontent.app instance
-    - `https://recontent.my-app.com`
-  - Add authorized redirect URIs based on your Recontent.app instance
-    - `https://recontent.my-app.com/sign-in`
-- Copy the generated client ID, client secret & redirect URI to pass them as environment variables
+* Create a project on Google Cloud Console
+* Go to "APIs & Services"
+* Click "OAuth consent screen" & set it up based on your needs (internal or external)
+* Click "Add or remove scopes" & add the following ones:
+  * `userinfo.email`
+  * `userinfo.profile`
+* Click "Credentials" > "Create credentials"
+  * Select "OAuth client ID"
+  * Select "Web application" as application type
+  * Add authorized JavaScript origins based on your Recontent.app instance
+    * `https://recontent.my-app.com`
+  * Add authorized redirect URIs based on your Recontent.app instance
+    * `https://recontent.my-app.com/sign-in`
+* Copy the generated client ID, client secret & redirect URI to pass them as environment variables
 
-### Auto translation with Google Gemini Pro
+#### Auto translation with Google Gemini Pro
 
 Recontent.app supports auto-translating & rephrasing phrases once a translation is available in at least one language for a given phrase. AI features are powered by [Google Gemini Pro](https://deepmind.google/technologies/gemini/pro/).
 
-### Worker with AWS SQS queue
+#### Worker with AWS SQS queue
 
 Recontent.app sometimes needs to perform tasks (eg. daily destinations sync) on a regular basis (eg. CRON jobs) which do not fit the request/response model. To ensure these tasks can be performed at scale, an AWS SQS queue is used for batch processing.
 
 You can set up this worker by using the `SQS_QUEUE_URL` environment variable.
 
-#### Using Google Gemini Pro
+**Using Google Gemini Pro**
 
 Google Gemini Pro requests are authenticated using a standard API key. Make sure to pass the `GOOGLE_GEMINI_API_KEY` environment variable. To get one, check out [this documentation page](https://ai.google.dev/gemini-api/docs/api-key) from Google AI.
 
-### CDN with S3-compatible object storage
+#### CDN with S3-compatible object storage
 
 Recontent.app has a built-in destination type called CDN which allows users to expose their translations on public URLs using various formats like JSON.
 
@@ -137,38 +129,3 @@ Make sure credentials are provided in one of the listed ways & that the followin
   ]
 }
 ```
-
-## Deploying on Cloud providers
-
-### Digital Ocean
-
-**Create a new project**
-
-**Create a new database**
-
-- Go to Manage > Databases
-- Click "Create database"
-- Choose a datacenter region
-- Select "PostgreSQL" as database engine
-- Update database configuration based on your needs
-- Click "Create Database Cluster"
-
-**Start a `recontentapp-migrate` docker container as described in ["Setting up the database"](#setting-up-the-database)**
-
-- Make sure to use the connection string available on the database page
-
-**Create a new app**
-
-- Go to Manage > App Platform
-- Click "Create App"
-- Select "GitHub Container Registry" as service provider
-- Enter "recontentapp/recontentapp" as Repository
-- Enter "0.6.0" as Image tag
-- Click "Next"
-- Ensure "Web Service" is selected as Resource Type
-- Click "Next"
-- Add environment variables as described in ["Environment variables"](#environment-variables)
-  - Make sure to add `PORT` `8080`
-- Click "Next"
-- Review info & click "Next"
-- Once the app is started & its public URL has been generated, make sure to edit the `APP_URL` & `API_URL` environment variables. For example, if `clownfish-app-zbfol` is the name of your app, `https://clownfish-app-zbfol.ondigitalocean.app` should be used.

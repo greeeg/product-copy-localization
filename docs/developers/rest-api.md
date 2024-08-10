@@ -41,3 +41,11 @@ API keys are sent for each request in an `Authorization` header. If your API key
 {% swagger src="https://raw.githubusercontent.com/recontentapp/recontentapp/master/openapi/public-api.yml" path="/possible-locales" method="get" %}
 [https://raw.githubusercontent.com/recontentapp/recontentapp/master/openapi/public-api.yml](https://raw.githubusercontent.com/recontentapp/recontentapp/master/openapi/public-api.yml)
 {% endswagger %}
+
+{% swagger src="https://raw.githubusercontent.com/recontentapp/recontentapp/master/openapi/public-api.yml" path="/email-templates" method="get" %}
+[https://raw.githubusercontent.com/recontentapp/recontentapp/master/openapi/public-api.yml](https://raw.githubusercontent.com/recontentapp/recontentapp/master/openapi/public-api.yml)
+{% endswagger %}
+
+{% swagger src="https://raw.githubusercontent.com/recontentapp/recontentapp/master/openapi/public-api.yml" path="/email-template-exports" method="post" %}
+[https://raw.githubusercontent.com/recontentapp/recontentapp/master/openapi/public-api.yml](https://raw.githubusercontent.com/recontentapp/recontentapp/master/openapi/public-api.yml)
+{% endswagger %}

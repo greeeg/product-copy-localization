@@ -4,7 +4,7 @@ Recontent.app offers a command-line interface (CLI) to interact with your conten
 
 ### Installation
 
-The `recontentapp` CLI is available through [NPM](https://npmjs.com/). To install it, run one of the following command:
+The `recontentapp` CLI is available through [NPM](https://npmjs.com/). To install it, run the following commands:
 
 ```bash
 # Install through NPM
@@ -21,30 +21,56 @@ recontentapp --version
 
 In order to authenticate requests made to the Recontent.app API, define a `RECONTENT_API_KEY` environment variable. API keys can be generated from your workspace integrations settings.
 
-If you use a self-hosted version of Recontent.app, make sure to also define a `RECONTENT_API_URL` environment variable (defaults to `https://api.recontent.app`).
+If you use a self-hosted version of Recontent.app, make sure to also define a `RECONTENT_API_URL` environment variable (defaults to `https://api.recontent.app/public`).
 
 ### Using the CLI
 
-```sh
-# List projects
-recontentapp get projects
+#### List resources
 
-# List languages
-recontentapp get languages
+```
+Prints a table of the most important information about the specified resources.
 
-# List languages within a project
-recontentapp get languages -p <project_id>
+Arguments:
+  resource            projects, languages or workspace
+
+Options:
+  -p, --project <id>
+  -h, --help          display help for command
+  
+List projects:
+$ recontentapp get projects
+
+List languages:
+$ recontentapp get languages
+
+List languages within a project:
+$ recontentapp get languages -p <project_id>
+
+List email templates within a project:
+$ recontentapp get email-templates -p <project_id>
 ```
 
-```sh
-# Export phrases & translations in all languages as JSON files
-# Possible formats are json|json_nested
-recontentapp export phrases -p <project_id> -f json
+#### Export resources
 
-# Export phrases & translations for a specific language within a revision
-recontentapp export phrases -p <project_id> -l <language_id>
-
-# Export phrases & translations in all languages in a custom directory
-recontentapp export phrases -p <project_id> -f json -o translations
 ```
+Downloads phrase translations or email templates and outputs them in a chosen format.
 
+Arguments:
+  resource                  phrases, email-template
+  id                        Resource ID
+
+Options:
+  -p, --project <id>
+  -l --languages <id>,<id>  Language IDs
+  -f --format <format>      Output format (default: "json")
+  -o --output <path>        Output path
+  -h, --help                display help for command
+
+Export phrases:
+$ recontentapp export phrases -p <project_id> -f json -o './translations/{{ languageName }}{{ fileExtension }}'
+$ recontentapp export phrases -p <project_id> -f json -o './{{ languageName }}_{{ languageLocale }}{{ fileExtension }}'
+
+Export email templates:
+$ recontentapp export email-templates <email_template_id> -f html -o './email-templates/{{ key }}/{{ languageName }}{{ fileExtension }}'
+$ recontentapp export email-templates <email_template_id> -f mjml -o './email-templates/{{ key }}-{{ languageName }}{{ fileExtension }}'
+```

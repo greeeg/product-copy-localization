@@ -1,22 +1,23 @@
 # Table of contents
 
-## Getting started
+## Introduction
 
-* [Welcome to Recontent.app 🚀](README.md)
-* [Concepts](getting-started/concepts.md)
-
-## Use cases
-
-* [For product managers](use-cases/for-product-managers.md)
-* [For developers](use-cases/for-developers.md)
-* [For designers](use-cases/for-designers.md)
-
-## Guides
-
-* [Exporting content with destinations](guides/exporting-content-with-destinations.md)
-* [Using autotranslation with OpenAI or AWS Translate](guides/using-autotranslation-with-openai-or-aws-translate.md)
+- [Welcome to Recontent.app](README.md)
 
 ## Developers
 
-* [REST API](developers/rest-api.md)
-* [Command-line interface (CLI)](developers/command-line-interface-cli.md)
+- [REST API](developers/rest-api.md)
+- [Command-line interface (CLI)](developers/command-line-interface-cli.md)
+- [GitHub App](developers/github-app.md)
+- [Supported file formats](developers/supported-file-formats.md)
+
+## Designers
+
+- [Figma plugin](designers/figma-plugin.md)
+
+## Self-hosting
+
+- [Requirements](self-hosting/requirements.md)
+- [Running Recontent.app](self-hosting/running-recontent.app.md)
+- [Deployement on cloud providers](self-hosting/deployement-on-cloud-providers.md)
+- [Versions update](self-hosting/versions-update.md)
