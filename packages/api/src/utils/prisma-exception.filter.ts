@@ -70,7 +70,11 @@ export class PrismaExceptionFilter implements ExceptionFilter {
 
     // Prisma errors
     // https://www.prisma.io/docs/orm/reference/error-reference
-    if (exception instanceof PrismaClientKnownRequestError) {
+    if (
+      exception instanceof PrismaClientKnownRequestError ||
+      // Original exception is sometimes wrapped in a NestJS exception
+      'code' in exception
+    ) {
       switch (exception.code) {
         case 'P2015':
         case 'P2025': {
