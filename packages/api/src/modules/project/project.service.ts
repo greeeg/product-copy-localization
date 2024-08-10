@@ -420,6 +420,50 @@ export class ProjectService {
     }
 
     await this.prismaService.$transaction(async t => {
+      await t.emailVariableTranslation.deleteMany({
+        where: {
+          variable: {
+            OR: [
+              {
+                layout: {
+                  projectId,
+                },
+              },
+              {
+                template: {
+                  projectId,
+                },
+              },
+            ],
+          },
+        },
+      })
+      await t.emailVariable.deleteMany({
+        where: {
+          OR: [
+            {
+              layout: {
+                projectId,
+              },
+            },
+            {
+              template: {
+                projectId,
+              },
+            },
+          ],
+        },
+      })
+      await t.emailTemplate.deleteMany({
+        where: {
+          projectId,
+        },
+      })
+      await t.emailLayout.deleteMany({
+        where: {
+          projectId,
+        },
+      })
       await t.figmaText.deleteMany({
         where: {
           phrase: {
