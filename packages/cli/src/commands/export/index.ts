@@ -22,6 +22,7 @@ $ recontentapp export phrases -p <project_id> -f json -o './translations/{{ lang
 $ recontentapp export phrases -p <project_id> -f json -o './{{ languageName }}_{{ languageLocale }}{{ fileExtension }}'    
 
 Export email templates:
+$ recontentapp export email-templates -p <project_id> -f html -o './email-templates/{{ key }}/{{ languageName }}{{ fileExtension }}'
 $ recontentapp export email-templates <email_template_id> -f html -o './email-templates/{{ key }}/{{ languageName }}{{ fileExtension }}'
 $ recontentapp export email-templates <email_template_id> -f mjml -o './email-templates/{{ key }}-{{ languageName }}{{ fileExtension }}'
 `,
@@ -45,10 +46,6 @@ $ recontentapp export email-templates <email_template_id> -f mjml -o './email-te
         )
       }
 
-      if (resource === 'email-templates' && !resourceId) {
-        command.error('An id must be provided for email templates.')
-      }
-
       switch (resource) {
         case 'phrases': {
           await exportPhrases({ flags, command })
@@ -56,7 +53,7 @@ $ recontentapp export email-templates <email_template_id> -f mjml -o './email-te
         }
 
         case 'email-templates': {
-          await exportEmailTemplates({ id: resourceId!, flags, command })
+          await exportEmailTemplates({ id: resourceId, flags, command })
           break
         }
       }
