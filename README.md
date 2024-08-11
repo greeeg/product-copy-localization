@@ -1,6 +1,6 @@
 <p align="center">
   <a href="https://recontent.app">
-    <img src="https://recontent.app/assets/logo.svg" width="220px" alt="Recontent.app logo" />
+    <img src="https://github.com/recontentapp/recontentapp/blob/master/logo.png?raw=true" width="220px" alt="Recontent.app logo" />
   </a>
 </p>
 
