@@ -16,7 +16,7 @@ import {
 import { HorizontalSpinner } from '../../../../../components/HorizontalSpinner'
 import {
   getListWorkspaceAccountsQueryKey,
-  useDeleteWorkspaceServiceAccount,
+  useBlockWorkspaceAccount,
   useGetGithubAppInstallationLink,
   useListGithubInstallations,
   useListWorkspaceAccounts,
@@ -55,19 +55,18 @@ export const Integrations: FC = () => {
       type: 'service',
     },
   })
-  const { mutateAsync: deleteServiceAccount } =
-    useDeleteWorkspaceServiceAccount({
-      onSuccess: () => {
-        queryClient.invalidateQueries({
-          queryKey: getListWorkspaceAccountsQueryKey({
-            queryParams: {
-              workspaceId,
-              type: 'service',
-            },
-          }),
-        })
-      },
-    })
+  const { mutateAsync: blockServiceAccount } = useBlockWorkspaceAccount({
+    onSuccess: () => {
+      queryClient.invalidateQueries({
+        queryKey: getListWorkspaceAccountsQueryKey({
+          queryParams: {
+            workspaceId,
+            type: 'service',
+          },
+        }),
+      })
+    },
+  })
 
   const onRequestDelete = (id: string) => {
     confirmationModalRef.current.confirm().then(result => {
@@ -75,7 +74,7 @@ export const Integrations: FC = () => {
         return
       }
 
-      deleteServiceAccount({
+      blockServiceAccount({
         body: { id },
       })
     })

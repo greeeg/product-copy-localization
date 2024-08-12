@@ -75,11 +75,30 @@ export class CreateWorkspaceServiceAccountDto {
   role: WorkspaceAccountRole
 }
 
-export class DeleteWorkspaceServiceAccountDto {
+export class BlockWorkspaceAccountDto {
   @IsString()
   @IsNotEmpty()
   @MaxLength(ID_LENGTH)
   id: string
+}
+
+export class UnblockWorkspaceAccountDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(ID_LENGTH)
+  id: string
+}
+
+export class ChangeWorkspaceAccountRoleDto {
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(ID_LENGTH)
+  id: string
+
+  @IsString()
+  @IsNotEmpty()
+  @IsEnum(WorkspaceAccountRole)
+  role: WorkspaceAccountRole
 }
 
 class Language {

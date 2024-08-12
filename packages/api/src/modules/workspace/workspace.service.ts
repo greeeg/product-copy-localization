@@ -7,6 +7,7 @@ import { ConfigService } from '@nestjs/config'
 import { EventEmitter2 } from '@nestjs/event-emitter'
 import { WorkspaceAccountRole } from '@prisma/client'
 import { randomInt } from 'node:crypto'
+import { Components } from 'src/generated/typeDefinitions'
 import { Config } from 'src/utils/config'
 import { PaginationParams } from 'src/utils/pagination'
 import { PrismaService } from 'src/utils/prisma.service'
@@ -53,6 +54,7 @@ interface ListWorkspaceAccountsParams {
   requester: Requester
   type: 'human' | 'service' | 'all'
   workspaceId: string
+  includingBlocked?: boolean
 }
 
 interface ListWorkspaceInvitationsParams {
@@ -70,6 +72,22 @@ interface CreateWorkspaceServiceAccountParams {
 
 interface DeleteWorkspaceServiceAccountParams {
   id: string
+  requester: Requester
+}
+
+interface BlockWorkspaceAccountParams {
+  id: string
+  requester: Requester
+}
+
+interface UnblockWorkspaceAccountParams {
+  id: string
+  requester: Requester
+}
+
+interface ChangeWorkspaceAccountRoleParams {
+  id: string
+  role: Components.Schemas.WorkspaceAccountRole
   requester: Requester
 }
 
@@ -353,6 +371,7 @@ export class WorkspaceService {
   async listWorkspaceAccounts({
     workspaceId,
     type,
+    includingBlocked,
     requester,
     pagination,
   }: ListWorkspaceAccountsParams) {
@@ -369,7 +388,7 @@ export class WorkspaceService {
             : type === 'service'
               ? { serviceId: { not: null } }
               : {}),
-          blockedAt: null,
+          blockedAt: includingBlocked ? undefined : null,
         },
         include: {
           user: true,
@@ -377,6 +396,9 @@ export class WorkspaceService {
         },
         take: limit,
         skip: offset,
+        orderBy: {
+          blockedAt: 'desc',
+        },
       }),
       this.prismaService.workspaceAccount.count({
         where: {
@@ -386,7 +408,7 @@ export class WorkspaceService {
             : type === 'service'
               ? { serviceId: { not: null } }
               : {}),
-          blockedAt: null,
+          blockedAt: includingBlocked ? undefined : null,
         },
       }),
     ])
@@ -401,6 +423,7 @@ export class WorkspaceService {
           user,
           createdAt,
           updatedAt,
+          blockedAt,
           invitedBy,
         }) => ({
           id,
@@ -422,6 +445,7 @@ export class WorkspaceService {
             : null,
           createdAt: createdAt.toISOString(),
           updatedAt: updatedAt.toISOString(),
+          blockedAt: blockedAt ? blockedAt.toISOString() : null,
           invitedBy,
         }),
       ),
@@ -539,6 +563,112 @@ export class WorkspaceService {
     })
 
     return apiKey
+  }
+
+  async blockWorkspaceAccount({ id, requester }: BlockWorkspaceAccountParams) {
+    const account = await this.prismaService.workspaceAccount.findUniqueOrThrow(
+      {
+        where: {
+          id,
+        },
+      },
+    )
+
+    const workspaceAccess = requester.getWorkspaceAccessOrThrow(
+      account.workspaceId,
+    )
+    workspaceAccess.hasAbilityOrThrow('members:manage')
+
+    if (account.role === 'owner') {
+      throw new BadRequestException('Cannot block owner')
+    }
+    if (account.blockedAt !== null) {
+      throw new BadRequestException('Account is already blocked')
+    }
+
+    await this.prismaService.workspaceAccount.update({
+      where: {
+        id,
+      },
+      data: {
+        blockedAt: new Date(),
+        blockedBy: workspaceAccess.getAccountID(),
+      },
+    })
+  }
+
+  async unblockWorkspaceAccount({
+    id,
+    requester,
+  }: UnblockWorkspaceAccountParams) {
+    const account = await this.prismaService.workspaceAccount.findUniqueOrThrow(
+      {
+        where: {
+          id,
+        },
+      },
+    )
+
+    const workspaceAccess = requester.getWorkspaceAccessOrThrow(
+      account.workspaceId,
+    )
+    workspaceAccess.hasAbilityOrThrow('members:manage')
+
+    if (account.type !== 'human') {
+      throw new BadRequestException('Cannot unblock service account')
+    }
+    if (account.blockedAt === null) {
+      throw new BadRequestException('Account is not blocked')
+    }
+
+    await this.prismaService.workspaceAccount.update({
+      where: {
+        id,
+      },
+      data: {
+        blockedAt: null,
+        blockedBy: null,
+      },
+    })
+  }
+
+  async changeWorkspaceAccountRole({
+    id,
+    role,
+    requester,
+  }: ChangeWorkspaceAccountRoleParams) {
+    const account = await this.prismaService.workspaceAccount.findUniqueOrThrow(
+      {
+        where: {
+          id,
+        },
+      },
+    )
+
+    const workspaceAccess = requester.getWorkspaceAccessOrThrow(
+      account.workspaceId,
+    )
+    workspaceAccess.hasAbilityOrThrow('members:manage')
+
+    const ownersCount = await this.prismaService.workspaceAccount.count({
+      where: {
+        workspaceId: account.workspaceId,
+        role: 'owner',
+      },
+    })
+
+    if (ownersCount === 1 && account.role === 'owner') {
+      throw new BadRequestException('Workspace must have at least one owner')
+    }
+
+    await this.prismaService.workspaceAccount.update({
+      where: {
+        id,
+      },
+      data: {
+        role,
+      },
+    })
   }
 
   async deleteWorkspaceServiceAccount({

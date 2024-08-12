@@ -89,13 +89,15 @@ import {
 } from '../dto/private/tag.dto'
 import {
   AddLanguagesToWorkspaceDto,
+  BlockWorkspaceAccountDto,
+  ChangeWorkspaceAccountRoleDto,
   CreateWorkspaceDto,
   CreateWorkspaceServiceAccountDto,
-  DeleteWorkspaceServiceAccountDto,
   GenerateUserWorkspaceAccountAPIKeyDto,
   InstallGithubAppDto,
   InviteToWorkspaceDto,
   JoinWorkspaceDto,
+  UnblockWorkspaceAccountDto,
 } from '../dto/private/workspace.dto'
 import { PrivateFormatter } from '../formatters/private.formatter'
 
@@ -232,6 +234,9 @@ export class PrivateApiController {
       where: { id: requester.getUserID() },
       include: {
         accounts: {
+          where: {
+            blockedAt: null,
+          },
           include: {
             workspace: true,
           },
@@ -404,9 +409,10 @@ export class PrivateApiController {
   @Get('/ListWorkspaceAccounts')
   async listWorkspaceAccounts(
     @RequiredQuery('workspaceId') workspaceId: string,
-    @RequiredQuery('type') type: string,
+    @RequiredQuery('type') type: 'all' | 'service' | 'human',
     @Pagination() pagination: PaginationParams,
     @AuthenticatedRequester() requester: Requester,
+    @Query('includingBlocked') includingBlocked?: string,
   ): Promise<Paths.ListWorkspaceAccounts.Responses.$200> {
     if (!['all', 'service', 'human'].includes(type)) {
       throw new BadRequestException('Invalid type')
@@ -416,10 +422,51 @@ export class PrivateApiController {
       workspaceId,
       requester,
       pagination,
-      type: type as 'all' | 'service' | 'human',
+      includingBlocked: includingBlocked === 'true' ? true : false,
+      type,
     })
 
     return result
+  }
+
+  @Post('/BlockWorkspaceAccount')
+  async blockWorkspaceAccount(
+    @Body() { id }: BlockWorkspaceAccountDto,
+    @AuthenticatedRequester() requester: Requester,
+  ): Promise<Paths.BlockWorkspaceAccount.Responses.$204> {
+    await this.workspaceService.blockWorkspaceAccount({
+      id,
+      requester,
+    })
+
+    return {}
+  }
+
+  @Post('/UnblockWorkspaceAccount')
+  async unblockWorkspaceAccount(
+    @Body() { id }: UnblockWorkspaceAccountDto,
+    @AuthenticatedRequester() requester: Requester,
+  ): Promise<Paths.UnblockWorkspaceAccount.Responses.$204> {
+    await this.workspaceService.unblockWorkspaceAccount({
+      id,
+      requester,
+    })
+
+    return {}
+  }
+
+  @Post('/ChangeWorkspaceAccountRole')
+  async changeWorkspaceAccountRole(
+    @Body() { id, role }: ChangeWorkspaceAccountRoleDto,
+    @AuthenticatedRequester() requester: Requester,
+  ): Promise<Paths.ChangeWorkspaceAccountRole.Responses.$204> {
+    await this.workspaceService.changeWorkspaceAccountRole({
+      id,
+      role,
+      requester,
+    })
+
+    return {}
   }
 
   @Post('/CreateWorkspaceServiceAccount')
@@ -435,19 +482,6 @@ export class PrivateApiController {
     })
 
     return { apiKey }
-  }
-
-  @Delete('/DeleteWorkspaceServiceAccount')
-  async deleteWorkspaceServiceAccount(
-    @Body() { id }: DeleteWorkspaceServiceAccountDto,
-    @AuthenticatedRequester() requester: Requester,
-  ): Promise<Paths.DeleteWorkspaceServiceAccount.Responses.$204> {
-    await this.workspaceService.deleteWorkspaceServiceAccount({
-      id,
-      requester,
-    })
-
-    return {}
   }
 
   @Get('/ListWorkspaceLanguages')

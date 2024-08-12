@@ -36,7 +36,7 @@ export const PreviewPanel = ({
   const finalPreviewOptions = useMemo(
     () => [
       {
-        label: 'Default values',
+        label: 'Untranslated',
         value: EMPTY_VALUE,
       },
       ...previewOptions,

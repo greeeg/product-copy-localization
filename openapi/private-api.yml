@@ -480,6 +480,11 @@ paths:
               - human
               - service
               - all
+        - name: includingBlocked
+          in: query
+          required: false
+          schema:
+            type: boolean
         - name: page
           in: query
           required: false
@@ -541,9 +546,9 @@ paths:
                 additionalProperties: false
                 required:
                   - apiKey
-  /DeleteWorkspaceServiceAccount:
-    delete:
-      operationId: deleteWorkspaceServiceAccount
+  /BlockWorkspaceAccount:
+    post:
+      operationId: blockWorkspaceAccount
       requestBody:
         content:
           application/json:
@@ -555,6 +560,43 @@ paths:
               additionalProperties: false
               required:
                 - id
+      responses:
+        '204':
+          description: OK
+  /UnblockWorkspaceAccount:
+    post:
+      operationId: unblockWorkspaceAccount
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: string
+              additionalProperties: false
+              required:
+                - id
+      responses:
+        '204':
+          description: OK
+  /ChangeWorkspaceAccountRole:
+    post:
+      operationId: changeWorkspaceAccountRole
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                id:
+                  type: string
+                role:
+                  $ref: '#/components/schemas/WorkspaceAccountRole'
+              additionalProperties: false
+              required:
+                - id
+                - role
       responses:
         '204':
           description: OK
@@ -3234,6 +3276,10 @@ components:
         updatedAt:
           type: string
           format: date-time
+        blockedAt:
+          type: string
+          format: date-time
+          nullable: true
         invitedBy:
           type: string
           nullable: true
@@ -3246,6 +3292,7 @@ components:
         - service
         - createdAt
         - updatedAt
+        - blockedAt
         - invitedBy
     WorkspaceAccountRole:
       type: string

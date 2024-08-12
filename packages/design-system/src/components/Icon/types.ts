@@ -14,6 +14,7 @@ export type IconName =
   | 'layers'
   | 'article'
   | 'database'
+  | 'block'
   | 'desktop'
   | 'mobile'
   | 'code'
