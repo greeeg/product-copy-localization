@@ -11,6 +11,10 @@ import {
 import { useInviteToWorkspace } from '../../../../../generated/reactQuery'
 import { Components } from '../../../../../generated/typeDefinitions'
 import { useCurrentWorkspace } from '../../../../../hooks/workspace'
+import {
+  workspaceAccountRoleLabels,
+  workspaceAccountRoles,
+} from '../../../../../utils/workspace'
 
 interface InvitationFormProps {
   onClose: () => void
@@ -75,20 +79,10 @@ export const InvitationForm: FC<InvitationFormProps> = ({ onClose }) => {
               role: value.value as Components.Schemas.WorkspaceAccountRole,
             }))
           }}
-          options={[
-            {
-              label: 'Owner',
-              value: 'owner',
-            },
-            {
-              label: 'Admin',
-              value: 'admin',
-            },
-            {
-              label: 'Member',
-              value: 'member',
-            },
-          ]}
+          options={workspaceAccountRoles.map(role => ({
+            label: workspaceAccountRoleLabels[role],
+            value: role,
+          }))}
         />
 
         <Button

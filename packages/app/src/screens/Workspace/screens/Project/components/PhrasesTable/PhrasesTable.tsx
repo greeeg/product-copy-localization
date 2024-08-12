@@ -225,7 +225,7 @@ export const PhrasesTable: FC<PhrasesTableProps> = ({
               usePortal={false}
               items={[
                 {
-                  label: 'Update',
+                  label: 'Update key',
                   icon: 'edit',
                   onSelect: () => onRequestEditKey(phrase),
                 },
