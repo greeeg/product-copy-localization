@@ -650,6 +650,10 @@ export class WorkspaceService {
     )
     workspaceAccess.hasAbilityOrThrow('members:manage')
 
+    if (account.type === 'service') {
+      throw new BadRequestException('Cannot change role of service account')
+    }
+
     const ownersCount = await this.prismaService.workspaceAccount.count({
       where: {
         workspaceId: account.workspaceId,
