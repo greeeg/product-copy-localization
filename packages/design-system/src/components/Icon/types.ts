@@ -13,6 +13,7 @@ export type IconName =
   | 'warning'
   | 'layers'
   | 'article'
+  | 'dashboard'
   | 'database'
   | 'block'
   | 'desktop'

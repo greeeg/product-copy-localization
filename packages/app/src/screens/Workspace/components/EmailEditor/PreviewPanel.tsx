@@ -122,7 +122,7 @@ export const PreviewPanel = ({
             <iframe
               ref={iframeRef}
               style={{
-                width: size === 'mobile' ? 320 : '100%',
+                width: size === 'mobile' ? 400 : '100%',
                 height: '100%',
                 overflowY: 'hidden',
               }}

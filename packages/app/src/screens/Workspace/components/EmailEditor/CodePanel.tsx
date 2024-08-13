@@ -12,7 +12,7 @@ import {
 import { Variable } from './types'
 
 interface Props {
-  value: string
+  initialValue: string
   setValue: (value: string) => void
   variables: Variable[]
   setVariables: Dispatch<SetStateAction<Variable[]>>
@@ -23,7 +23,7 @@ interface Props {
 
 export const CodePanel = ({
   layoutVariables,
-  value,
+  initialValue,
   setValue,
   variables,
   setVariables,
@@ -85,7 +85,7 @@ export const CodePanel = ({
           <MonacoEditor
             ref={monacoEditorRef}
             loadingState={<div />}
-            initialValue={value}
+            initialValue={initialValue}
             onChange={setValue}
             onSave={onRequestSubmit}
           />

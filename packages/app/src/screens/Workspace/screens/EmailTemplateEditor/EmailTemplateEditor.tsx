@@ -20,6 +20,10 @@ import { TOOLBAR_HEIGHT, Toolbar } from '../../components/EmailEditor/Toolbar'
 import { useEmailTemplatePreview } from '../../components/EmailEditor/hooks'
 import { Mode } from '../../components/EmailEditor/types'
 import {
+  ExamplesModal,
+  ExamplesModalRef,
+} from './components/ExamplesModal/ExamplesModal'
+import {
   UpdateEmailTemplateModal,
   UpdateEmailTemplateModalRef,
 } from './components/UpdateEmailTemplateModal'
@@ -29,6 +33,7 @@ export const EmailTemplateEditor = () => {
   const [mode, setMode] = useState<Mode>('code')
   const params = useParams<'projectId' | 'templateId'>()
   const updateEmailTemplateModalRef = useRef<UpdateEmailTemplateModalRef>(null!)
+  const examplesModalRef = useRef<ExamplesModalRef>(null!)
   const { data: project } = useGetProject({
     queryParams: {
       id: params.projectId!,
@@ -182,6 +187,14 @@ export const EmailTemplateEditor = () => {
         >
           Settings
         </MinimalButton>
+        <MinimalButton
+          icon="dashboard"
+          onAction={() => {
+            examplesModalRef.current.open()
+          }}
+        >
+          Explore examples
+        </MinimalButton>
       </Toolbar>
 
       <PanelGroup
@@ -190,7 +203,7 @@ export const EmailTemplateEditor = () => {
       >
         {mode === 'code' && (
           <CodePanel
-            value={value}
+            initialValue={value}
             setValue={setValue}
             variables={variables}
             setVariables={setVariables}
@@ -220,6 +233,8 @@ export const EmailTemplateEditor = () => {
         ref={updateEmailTemplateModalRef}
         onSubmit={onSubmit}
       />
+
+      <ExamplesModal ref={examplesModalRef} onSelect={setValue} />
     </Stack>
   )
 }
