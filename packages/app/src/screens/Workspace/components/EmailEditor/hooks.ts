@@ -5,7 +5,6 @@ import {
   renderHTML,
   renderTemplate,
 } from 'email-renderer'
-import mjml2html from 'mjml-browser'
 import { useEffect, useState } from 'react'
 import useDebouncedCallback from '../../../../hooks/debouncedCallback'
 import { Variable } from './types'
@@ -86,7 +85,9 @@ export const useEmailTemplatePreview = ({
         return
       }
 
-      setPreview(renderHTML(renderedTemplate, mjml2html))
+      import('mjml-browser').then(mjml2html => {
+        setPreview(renderHTML(renderedTemplate, mjml2html.default))
+      })
     },
     250,
   )
@@ -180,20 +181,22 @@ export const useEmailLayoutPreview = ({
         return
       }
 
-      const result = renderHTML(renderedTemplate, mjml2html)
-      if (!isLayoutValid(value)) {
-        if (!result.errors) {
-          result.errors = {
-            messages: [],
-            level: 'warning',
+      import('mjml-browser').then(mjml2html => {
+        const result = renderHTML(renderedTemplate, mjml2html.default)
+        if (!isLayoutValid(value)) {
+          if (!result.errors) {
+            result.errors = {
+              messages: [],
+              level: 'warning',
+            }
           }
+          result.errors.messages.push(
+            `Template does not include ${getVariableFallback('content')}`,
+          )
         }
-        result.errors.messages.push(
-          `Template does not include ${getVariableFallback('content')}`,
-        )
-      }
 
-      setPreview(result)
+        setPreview(result)
+      })
     },
     250,
   )
