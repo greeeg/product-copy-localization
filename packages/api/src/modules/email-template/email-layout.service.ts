@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common'
+import {
+  BadRequestException,
+  ImATeapotException,
+  Injectable,
+} from '@nestjs/common'
 import { Prisma } from '@prisma/client'
 import { uniq } from 'src/utils/arrays'
 import { PaginationParams } from 'src/utils/pagination'
@@ -139,6 +143,18 @@ export class EmailLayoutService {
       project.workspaceId,
     )
     workspaceAccess.hasAbilityOrThrow('workspace:write')
+
+    const { emailLayoutsCount } = workspaceAccess.getLimits()
+    const existingLayoutsCount = await this.prismaService.emailLayout.count({
+      where: {
+        workspaceId: project.workspaceId,
+      },
+    })
+    if (existingLayoutsCount + 1 > emailLayoutsCount) {
+      throw new ImATeapotException(
+        'Workspace has reached email layouts limit with current plan',
+      )
+    }
 
     const requestedLanguageIds = uniq(
       variables.map(v => Object.keys(v.translations)).flat(),

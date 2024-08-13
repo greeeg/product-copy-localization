@@ -24,6 +24,8 @@ export const freePlan = {
   features: [
     '1 project max.',
     '1 000 translations max.',
+    '1 email layout max.',
+    '2 email templates max.',
     'Import/Export',
     'Tags',
     'API & CLI for developers',
@@ -38,9 +40,11 @@ export const proPlan = {
   features: [
     'Everything in Free plan',
     'Unlimited phrases & translations',
+    'Unlimited email layouts & templates',
     'Autotranslate with AI',
     'Built-in CDN & custom destinations',
     'Figma plugin',
+    'Priority support',
   ],
   currency: 'USD',
   subscriptionAmount: 4900,

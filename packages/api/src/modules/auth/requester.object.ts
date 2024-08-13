@@ -24,6 +24,8 @@ export interface Requester {
 export interface Limits {
   projectsCount: number
   phrasesCount: number
+  emailLayoutsCount: number
+  emailTemplatesCount: number
 }
 
 export class WorkspaceAccess {
@@ -72,11 +74,13 @@ export class WorkspaceAccess {
     return abilities
   }
 
-  private resolveLimits() {
+  private resolveLimits(): Limits {
     if (this.systemConfig.app.distribution === 'self-hosted') {
       return {
         projectsCount: Infinity,
         phrasesCount: Infinity,
+        emailLayoutsCount: Infinity,
+        emailTemplatesCount: Infinity,
       }
     }
 
@@ -84,12 +88,16 @@ export class WorkspaceAccess {
       return {
         projectsCount: 1,
         phrasesCount: 1000,
+        emailLayoutsCount: 1,
+        emailTemplatesCount: 2,
       }
     }
 
     return {
       projectsCount: Infinity,
       phrasesCount: Infinity,
+      emailLayoutsCount: Infinity,
+      emailTemplatesCount: Infinity,
     }
   }
 
