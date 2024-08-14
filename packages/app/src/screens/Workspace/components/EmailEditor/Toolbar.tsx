@@ -19,7 +19,7 @@ interface CopyPasteProps {
   content: string
 }
 
-export const CopyPaste = ({ content }: CopyPasteProps) => {
+const CopyPaste = ({ content }: CopyPasteProps) => {
   const [copied, setIsCopied] = useState(false)
 
   const onCopy = async () => {
@@ -56,6 +56,7 @@ interface Props {
   updateMode: (mode: Mode) => void
   children?: ReactNode
   htmlPreview?: string
+  exportElement?: ReactNode
   primaryAction: {
     label: string
     isLoading?: boolean
@@ -70,6 +71,7 @@ export const Toolbar = ({
   mode,
   updateMode,
   htmlPreview,
+  exportElement,
   primaryAction,
 }: Props) => {
   return (
@@ -89,7 +91,11 @@ export const Toolbar = ({
         </Stack>
 
         <Stack direction="row" alignItems="center" spacing="$space100">
-          {htmlPreview && <CopyPaste content={htmlPreview} />}
+          <Stack direction="row" alignItems="center" spacing="$space20">
+            {htmlPreview && <CopyPaste content={htmlPreview} />}
+
+            {exportElement}
+          </Stack>
 
           <Switch value={mode} onChange={updateMode} />
 

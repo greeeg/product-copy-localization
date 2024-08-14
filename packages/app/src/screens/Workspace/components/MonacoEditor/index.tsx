@@ -8,7 +8,7 @@ const InnerMonacoEditor = lazy(
 export const MonacoEditor = forwardRef<MonacoEditorRef, MonacoEditorProps>(
   (props, ref) => {
     return (
-      <Suspense fallback={null}>
+      <Suspense fallback={props.loadingState}>
         <InnerMonacoEditor {...props} ref={ref} />
       </Suspense>
     )

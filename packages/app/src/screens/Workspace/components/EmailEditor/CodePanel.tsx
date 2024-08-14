@@ -1,4 +1,4 @@
-import { MinimalButton, Stack, Text } from 'design-system'
+import { Box, MinimalButton, Spinner, Stack, Text } from 'design-system'
 import { HTMLRenderResult } from 'email-renderer'
 import { Dispatch, SetStateAction, useRef } from 'react'
 import { Panel, PanelResizeHandle } from 'react-resizable-panels'
@@ -84,7 +84,17 @@ export const CodePanel = ({
 
           <MonacoEditor
             ref={monacoEditorRef}
-            loadingState={<div />}
+            loadingState={
+              <Box
+                width="100%"
+                height="100%"
+                display="flex"
+                alignItems="center"
+                justifyContent="center"
+              >
+                <Spinner size={32} color="$gray9" />
+              </Box>
+            }
             initialValue={initialValue}
             onChange={setValue}
             onSave={onRequestSubmit}

@@ -23,6 +23,7 @@ import {
   ExamplesModal,
   ExamplesModalRef,
 } from './components/ExamplesModal/ExamplesModal'
+import { ExportModal, ExportModalRef } from './components/ExportModal'
 import {
   UpdateEmailTemplateModal,
   UpdateEmailTemplateModalRef,
@@ -34,6 +35,7 @@ export const EmailTemplateEditor = () => {
   const params = useParams<'projectId' | 'templateId'>()
   const updateEmailTemplateModalRef = useRef<UpdateEmailTemplateModalRef>(null!)
   const examplesModalRef = useRef<ExamplesModalRef>(null!)
+  const exportModalRef = useRef<ExportModalRef>(null!)
   const { data: project } = useGetProject({
     queryParams: {
       id: params.projectId!,
@@ -169,32 +171,44 @@ export const EmailTemplateEditor = () => {
         mode={mode}
         updateMode={setMode}
         htmlPreview={preview?.html ?? ''}
+        exportElement={
+          <MinimalButton
+            icon="cloud_upload"
+            onAction={() => {
+              exportModalRef.current.open()
+            }}
+          >
+            Export
+          </MinimalButton>
+        }
         primaryAction={{
           label: 'Save email template',
           onAction: onSubmit,
           isLoading: isPending,
         }}
       >
-        <MinimalButton
-          icon="settings"
-          onAction={() => {
-            updateEmailTemplateModalRef.current.open({
-              key: template.key,
-              description: template.description,
-              layoutId: template.layoutId,
-            })
-          }}
-        >
-          Settings
-        </MinimalButton>
-        <MinimalButton
-          icon="dashboard"
-          onAction={() => {
-            examplesModalRef.current.open()
-          }}
-        >
-          Explore examples
-        </MinimalButton>
+        <Stack direction="row" alignItems="center" spacing="$space20">
+          <MinimalButton
+            icon="settings"
+            onAction={() => {
+              updateEmailTemplateModalRef.current.open({
+                key: template.key,
+                description: template.description,
+                layoutId: template.layoutId,
+              })
+            }}
+          >
+            Settings
+          </MinimalButton>
+          <MinimalButton
+            icon="dashboard"
+            onAction={() => {
+              examplesModalRef.current.open()
+            }}
+          >
+            Explore examples
+          </MinimalButton>
+        </Stack>
       </Toolbar>
 
       <PanelGroup
@@ -235,6 +249,8 @@ export const EmailTemplateEditor = () => {
       />
 
       <ExamplesModal ref={examplesModalRef} onSelect={setValue} />
+
+      <ExportModal id={template.id} ref={exportModalRef} />
     </Stack>
   )
 }
