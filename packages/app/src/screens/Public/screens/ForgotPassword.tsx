@@ -1,4 +1,4 @@
-import { FC, useState } from 'react'
+import { FC, useRef, useState } from 'react'
 
 import {
   Box,
@@ -9,9 +9,11 @@ import {
   Stack,
   Text,
   TextField,
+  toast,
 } from 'design-system'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Logo } from '../../../components/Logo'
+import { getAPIClient } from '../../../generated/apiClient'
 import routes from '../../../routing'
 
 interface RequestState {
@@ -24,7 +26,14 @@ interface ResponseState {
 }
 
 export const ForgotPassword: FC = () => {
-  const [step] = useState<'request' | 'response'>('request')
+  const navigate = useNavigate()
+  const [isLoading, setIsLoading] = useState(false)
+  const api = useRef(
+    getAPIClient({
+      baseUrl: import.meta.env.VITE_APP_API_URL,
+    }),
+  )
+  const [step, setStep] = useState<'request' | 'response'>('request')
   const [requestState, setRequestState] = useState<RequestState>({
     email: '',
   })
@@ -38,9 +47,66 @@ export const ForgotPassword: FC = () => {
     responseState.verificationCode.length > 0 &&
     responseState.newPassword.length > 0
 
-  const onRequestSubmit = () => {}
+  const onRequestSubmit = () => {
+    if (!canRequestBeSubmitted) {
+      return
+    }
+    setIsLoading(true)
+    api.current
+      .forgotPassword({
+        body: {
+          email: requestState.email,
+        },
+      })
+      .then(() => {
+        setStep('response')
+        toast('success', {
+          title: 'Request received',
+          description:
+            'If the email is associated with an account, you will receive an email with instructions to reset your password.',
+        })
+      })
+      .catch(() => {
+        toast('error', {
+          title: 'Could not request a password reset',
+        })
+      })
+      .finally(() => {
+        setIsLoading(false)
+      })
+  }
 
-  const onResponseSubmit = () => {}
+  const onResponseSubmit = () => {
+    if (!canResponseBeSubmitted) {
+      return
+    }
+
+    setIsLoading(true)
+    api.current
+      .resetPassword({
+        body: {
+          email: requestState.email,
+          confirmationCode: responseState.verificationCode,
+          newPassword: responseState.newPassword,
+        },
+      })
+      .then(() => {
+        navigate(routes.signIn.url({}))
+        toast('success', {
+          title: 'Password reset successfully',
+          description: 'You can now log in with your new password.',
+        })
+      })
+      .catch(() => {
+        toast('error', {
+          title: 'Could not reset password',
+          description: 'Confirmation code is either invalid or expired.',
+        })
+      })
+      .finally(() => {
+        setIsLoading(false)
+      })
+  }
 
   return (
     <Box paddingY="$space600" paddingX="$space200">
@@ -84,6 +150,7 @@ export const ForgotPassword: FC = () => {
                     isFullwidth
                     type="submit"
                     isDisabled={!canRequestBeSubmitted}
+                    isLoading={isLoading}
                   >
                     Request a password reset
                   </Button>
@@ -92,37 +159,42 @@ export const ForgotPassword: FC = () => {
             </Form>
           ) : (
             <Form onSubmit={onResponseSubmit}>
-              <TextField
-                label="Verification code"
-                id="verification_code"
-                value={responseState.verificationCode}
-                onChange={value =>
-                  setResponseState(state => ({
-                    ...state,
-                    verificationCode: value,
-                  }))
-                }
-              />
-              <TextField
-                label="New password"
-                id="new_password"
-                value={responseState.newPassword}
-                onChange={value =>
-                  setResponseState(state => ({
-                    ...state,
-                    newPassword: value,
-                  }))
-                }
-              />
+              <Stack direction="column" spacing="$space200">
+                <TextField
+                  label="Verification code"
+                  id="verification_code"
+                  value={responseState.verificationCode}
+                  onChange={value =>
+                    setResponseState(state => ({
+                      ...state,
+                      verificationCode: value,
+                    }))
+                  }
+                />
+                <TextField
+                  label="New password"
+                  id="new_password"
+                  type="password"
+                  info="At least 8 characters with uppercase, lowercase & digits"
+                  value={responseState.newPassword}
+                  onChange={value =>
+                    setResponseState(state => ({
+                      ...state,
+                      newPassword: value,
+                    }))
+                  }
+                />
 
-              <Button
-                variation="primary"
-                type="submit"
-                isFullwidth
-                isDisabled={!canResponseBeSubmitted}
-              >
-                Reset password
-              </Button>
+                <Button
+                  variation="primary"
+                  type="submit"
+                  isFullwidth
+                  isDisabled={!canResponseBeSubmitted}
+                  isLoading={isLoading}
+                >
+                  Reset password
+                </Button>
+              </Stack>
             </Form>
           )}
         </Stack>

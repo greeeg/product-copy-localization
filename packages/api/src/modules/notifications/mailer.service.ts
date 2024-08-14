@@ -25,6 +25,13 @@ interface ConfirmationCodeTemplateOptions extends TemplateOptions {
   }
 }
 
+interface ForgotPasswordTemplateOptions extends TemplateOptions {
+  name: 'forgot-password'
+  data: {
+    resetPasswordCode: string
+  }
+}
+
 interface InvitationTemplateOptions extends TemplateOptions {
   name: 'invitation'
   data: {
@@ -34,7 +41,10 @@ interface InvitationTemplateOptions extends TemplateOptions {
   }
 }
 
-type Params = ConfirmationCodeTemplateOptions | InvitationTemplateOptions
+type Params =
+  | ConfirmationCodeTemplateOptions
+  | InvitationTemplateOptions
+  | ForgotPasswordTemplateOptions
 
 @Injectable()
 export class MailerService {

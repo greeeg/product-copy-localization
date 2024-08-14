@@ -42,7 +42,9 @@ import { RequiredQuery } from 'src/utils/required-query'
 import {
   ConfirmSignUpDto,
   ExchangeGoogleCodeForAccessTokenDto,
+  ForgotPasswordDto,
   LoginDto,
+  ResetPasswordDto,
   SignUpDto,
   UpdateCurrentUserDto,
 } from '../dto/private/authentication.dto'
@@ -222,6 +224,30 @@ export class PrivateApiController {
       email,
       password,
       confirmationCode,
+    })
+    return {}
+  }
+
+  @Throttle({ default: { limit: 1, ttl: 10000 } })
+  @Post('/ForgotPassword')
+  @Public()
+  async forgotPassword(
+    @Body() { email }: ForgotPasswordDto,
+  ): Promise<Paths.ForgotPassword.Responses.$200> {
+    await this.authService.forgotPassword(email)
+    return {}
+  }
+
+  @Throttle({ default: { limit: 1, ttl: 1000 } })
+  @Post('/ResetPassword')
+  @Public()
+  async resetPassword(
+    @Body() { email, confirmationCode, newPassword }: ResetPasswordDto,
+  ): Promise<Paths.ResetPassword.Responses.$200> {
+    await this.authService.resetPassword({
+      email,
+      confirmationCode,
+      newPassword,
     })
     return {}
   }

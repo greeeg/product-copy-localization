@@ -122,6 +122,46 @@ paths:
                 additionalProperties: false
                 required:
                   - accessToken
+  /ForgotPassword:
+    post:
+      operationId: forgotPassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+              additionalProperties: false
+              required:
+                - email
+      responses:
+        '200':
+          description: OK
+  /ResetPassword:
+    post:
+      operationId: resetPassword
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                newPassword:
+                  type: string
+                confirmationCode:
+                  type: string
+              additionalProperties: false
+              required:
+                - email
+                - newPassword
+                - confirmationCode
+      responses:
+        '200':
+          description: OK
   /GetGoogleOAuthURL:
     get:
       operationId: getGoogleOAuthURL
