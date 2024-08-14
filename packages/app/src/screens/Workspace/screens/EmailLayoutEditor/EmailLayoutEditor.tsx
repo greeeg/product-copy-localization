@@ -159,7 +159,7 @@ export const EmailLayoutEditor = () => {
       >
         {mode === 'code' && (
           <CodePanel
-            value={value}
+            initialValue={value}
             setValue={setValue}
             variables={variables}
             setVariables={setVariables}
