@@ -42,6 +42,12 @@ interface ConfirmUserParams {
   confirmationCode: string
 }
 
+interface ResetPasswordParams {
+  email: string
+  confirmationCode: string
+  newPassword: string
+}
+
 @Injectable()
 export class AuthService {
   constructor(
@@ -291,5 +297,84 @@ export class AuthService {
     return this.jwtService.sign(tokenContent)
   }
 
-  // TODO: Add password reset
+  async forgotPassword(email: string) {
+    const user = await this.prisma.user.findUnique({
+      where: {
+        providerName_providerId: {
+          providerName: 'email',
+          providerId: email,
+        },
+      },
+    })
+
+    if (!user) {
+      return
+    }
+
+    const resetPasswordCode = this.generateConfirmationCode()
+
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: {
+        resetPasswordCode,
+        resetPasswordSentAt: new Date(),
+      },
+    })
+
+    await this.mailerService.sendEmail({
+      name: 'forgot-password',
+      params: {
+        to: user.email,
+        subject: 'Reset your Recontent.app password',
+      },
+      data: {
+        resetPasswordCode,
+      },
+    })
+  }
+
+  async resetPassword({
+    email,
+    newPassword,
+    confirmationCode,
+  }: ResetPasswordParams) {
+    const user = await this.prisma.user.findUnique({
+      where: {
+        providerName_providerId: {
+          providerName: 'email',
+          providerId: email,
+        },
+      },
+    })
+
+    if (!user) {
+      throw new UnauthorizedException('Invalid email')
+    }
+
+    if (user.resetPasswordCode !== confirmationCode) {
+      throw new UnauthorizedException('Invalid confirmation code')
+    }
+
+    if (!user.resetPasswordSentAt) {
+      throw new BadRequestException('Reset password code not sent')
+    }
+
+    const resetPasswordSentAt = new Date(user.resetPasswordSentAt)
+    const now = new Date()
+
+    if (now.getTime() - resetPasswordSentAt.getTime() > 60 * 60 * 1000) {
+      throw new BadRequestException('Reset password code expired')
+    }
+
+    const encryptedPassword = await hashPassword(newPassword)
+
+    await this.prisma.user.update({
+      where: { id: user.id },
+      data: {
+        encryptedPassword,
+        resetPasswordCode: null,
+        resetPasswordSentAt: null,
+      },
+    })
+  }
 }

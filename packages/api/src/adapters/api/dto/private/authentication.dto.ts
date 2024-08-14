@@ -20,6 +20,31 @@ export class SignUpDto {
   password: string
 }
 
+export class ForgotPasswordDto {
+  @IsEmail()
+  @IsNotEmpty()
+  @MaxLength(TEXT_LENGTH)
+  email: string
+}
+
+export class ResetPasswordDto {
+  @IsEmail()
+  @IsNotEmpty()
+  @MaxLength(TEXT_LENGTH)
+  email: string
+
+  @IsString()
+  @IsNotEmpty()
+  @MaxLength(TEXT_LENGTH)
+  confirmationCode: string
+
+  @IsString()
+  @IsNotEmpty()
+  @MinLength(6)
+  @MaxLength(TEXT_LENGTH)
+  newPassword: string
+}
+
 export class LoginDto {
   @IsEmail()
   @IsNotEmpty()
