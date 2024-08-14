@@ -36,7 +36,7 @@ Arguments:
 Options:
   -p, --project <id>
   -h, --help          display help for command
-  
+
 List projects:
 $ recontentapp get projects
 
@@ -70,7 +70,10 @@ Export phrases:
 $ recontentapp export phrases -p <project_id> -f json -o './translations/{{ languageName }}{{ fileExtension }}'
 $ recontentapp export phrases -p <project_id> -f json -o './{{ languageName }}_{{ languageLocale }}{{ fileExtension }}'
 
-Export email templates:
+Export all email templates:
+$ recontentapp export email-templates -p <project_id> -f html -o './email-templates/{{ key }}/{{ languageName }}{{ fileExtension }}'
+
+Export an email template:
 $ recontentapp export email-templates <email_template_id> -f html -o './email-templates/{{ key }}/{{ languageName }}{{ fileExtension }}'
 $ recontentapp export email-templates <email_template_id> -f mjml -o './email-templates/{{ key }}-{{ languageName }}{{ fileExtension }}'
 ```
