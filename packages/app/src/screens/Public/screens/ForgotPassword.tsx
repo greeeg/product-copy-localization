@@ -58,7 +58,11 @@ export const ForgotPassword: FC = () => {
           email: requestState.email,
         },
       })
-      .then(() => {
+      .then(res => {
+        if (!res.ok) {
+          throw new Error('Could not request a password reset')
+        }
+
         setStep('response')
         toast('success', {
           title: 'Request received',
@@ -90,7 +94,11 @@ export const ForgotPassword: FC = () => {
           newPassword: responseState.newPassword,
         },
       })
-      .then(() => {
+      .then(res => {
+        if (!res.ok) {
+          throw new Error('Could not request a password reset')
+        }
+
         navigate(routes.signIn.url({}))
         toast('success', {
           title: 'Password reset successfully',
