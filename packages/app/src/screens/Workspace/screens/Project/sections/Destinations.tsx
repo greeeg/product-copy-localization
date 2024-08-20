@@ -6,7 +6,7 @@ import {
   LinkWrapper,
   Stack,
 } from 'design-system'
-import { FC, useRef } from 'react'
+import { FC } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { FullpageSpinner } from '../../../../../components/FullpageSpinner'
 import {
@@ -20,15 +20,10 @@ import {
 import routes from '../../../../../routing'
 import { useModals } from '../../../hooks/modals'
 import { DestinationCard } from '../components/DestinationCard'
-import {
-  ExportToFileModal,
-  ExportToFileModalRef,
-} from '../components/ExportToFileModal'
 
-export const Export: FC = () => {
+export const Destinations: FC = () => {
   const navigate = useNavigate()
   const params = useParams<'projectId'>()
-  const exportToFileModalRef = useRef<ExportToFileModalRef>(null)
   const { key: workspaceKey } = useCurrentWorkspace()
   const { openCreateDestination } = useModals()
   const canManageProjectDestinations = useHasAbility(
@@ -47,8 +42,6 @@ export const Export: FC = () => {
 
   return (
     <Stack direction="column" spacing="$space300">
-      <ExportToFileModal ref={exportToFileModalRef} />
-
       <Stack direction="column" spacing="$space300">
         <Stack direction="column" spacing="$space100">
           <Stack direction="row" spacing="$space60" alignItems="center">
@@ -66,15 +59,6 @@ export const Export: FC = () => {
                 Add
               </Button>
             )}
-
-            <Button
-              variation="secondary"
-              icon="file"
-              size="xsmall"
-              onAction={() => exportToFileModalRef.current?.open({ project })}
-            >
-              Export to a file
-            </Button>
           </Stack>
 
           <Banner

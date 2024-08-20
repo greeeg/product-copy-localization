@@ -123,7 +123,7 @@ export const Destination: FC = () => {
             title: 'Destination deleted',
           })
           navigate(
-            routes.projectExport.url({
+            routes.projectDestinations.url({
               pathParams: { workspaceKey, projectId: project!.id },
             }),
           )
@@ -165,8 +165,8 @@ export const Destination: FC = () => {
           }),
         },
         {
-          label: 'Export',
-          path: routes.projectExport.url({
+          label: 'Destinations',
+          path: routes.projectDestinations.url({
             pathParams: {
               workspaceKey,
               projectId: project.id,

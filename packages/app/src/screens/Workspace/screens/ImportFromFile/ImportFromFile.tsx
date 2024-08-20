@@ -139,10 +139,11 @@ export const ImportFromFile = () => {
         },
         {
           label: project.name,
-          path: routes.projectImport.url({
+          path: routes.projectPhrases.url({
             pathParams: {
               workspaceKey,
               projectId: project.id,
+              revisionId: project.masterRevisionId,
             },
           }),
         },

@@ -58,17 +58,14 @@ const routes: RoutesCollection = {
   '/:workspaceKey/projects/:projectId/email-templates/:templateId/editor': {
     name: 'projectEmailTemplateEditor',
   },
-  '/:workspaceKey/projects/:projectId/import': {
-    name: 'projectImport',
-  },
   '/:workspaceKey/projects/:projectId/ux-writing': {
     name: 'projectUXWriting',
   },
   '/:workspaceKey/projects/:projectId/import/from-file': {
     name: 'projectImportFromFile',
   },
-  '/:workspaceKey/projects/:projectId/export': {
-    name: 'projectExport',
+  '/:workspaceKey/projects/:projectId/destinations': {
+    name: 'projectDestinations',
   },
   '/:workspaceKey/projects/:projectId/destinations/:destinationId': {
     name: 'projectDestination',

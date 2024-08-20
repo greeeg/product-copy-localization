@@ -184,17 +184,6 @@ export interface ProjectemailtemplateeditorParams {
   }
 }
 
-export interface ProjectimportParams {
-  pathParams: {
-    workspaceKey: string
-    projectId: string
-    [k: string]: string | undefined
-  }
-  queryParams?: {
-    [k: string]: string | undefined
-  }
-}
-
 export interface ProjectuxwritingParams {
   pathParams: {
     workspaceKey: string
@@ -217,7 +206,7 @@ export interface ProjectimportfromfileParams {
   }
 }
 
-export interface ProjectexportParams {
+export interface ProjectdestinationsParams {
   pathParams: {
     workspaceKey: string
     projectId: string
@@ -541,20 +530,6 @@ const routes = {
     path: '/:workspaceKey/projects/:projectId/email-templates/:templateId/editor',
     metadata: {},
   },
-  projectImport: {
-    url: (params: ProjectimportParams) => {
-      const path = generatePath(
-        '/:workspaceKey/projects/:projectId/import',
-        params.pathParams,
-      )
-      const queryParams = params.queryParams
-        ? QueryString.stringify(params.queryParams)
-        : undefined
-      return queryParams ? `${path}?${queryParams}` : path
-    },
-    path: '/:workspaceKey/projects/:projectId/import',
-    metadata: {},
-  },
   projectUXWriting: {
     url: (params: ProjectuxwritingParams) => {
       const path = generatePath(
@@ -583,10 +558,10 @@ const routes = {
     path: '/:workspaceKey/projects/:projectId/import/from-file',
     metadata: {},
   },
-  projectExport: {
-    url: (params: ProjectexportParams) => {
+  projectDestinations: {
+    url: (params: ProjectdestinationsParams) => {
       const path = generatePath(
-        '/:workspaceKey/projects/:projectId/export',
+        '/:workspaceKey/projects/:projectId/destinations',
         params.pathParams,
       )
       const queryParams = params.queryParams
@@ -594,7 +569,7 @@ const routes = {
         : undefined
       return queryParams ? `${path}?${queryParams}` : path
     },
-    path: '/:workspaceKey/projects/:projectId/export',
+    path: '/:workspaceKey/projects/:projectId/destinations',
     metadata: {},
   },
   projectDestination: {

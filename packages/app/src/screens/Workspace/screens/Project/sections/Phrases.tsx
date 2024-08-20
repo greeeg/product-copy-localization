@@ -162,7 +162,6 @@ export const Phrases: FC = () => {
             translated={state.translated}
             untranslated={state.untranslated}
             containsTags={state.containsTags}
-            revisionId={revisionId}
             isLoading={isDeletingPhrase}
             phrasesQueryKey={phrasesQueryKey}
             onRequestTranslate={index => {

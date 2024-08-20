@@ -109,17 +109,8 @@ export const Project: FC = () => {
             }),
           },
           {
-            label: 'Import',
-            to: routes.projectImport.url({
-              pathParams: {
-                workspaceKey,
-                projectId: project.id,
-              },
-            }),
-          },
-          {
-            label: 'Export',
-            to: routes.projectExport.url({
+            label: 'Destinations',
+            to: routes.projectDestinations.url({
               pathParams: {
                 workspaceKey,
                 projectId: project.id,

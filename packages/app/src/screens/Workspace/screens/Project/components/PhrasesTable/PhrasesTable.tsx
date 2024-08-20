@@ -1,19 +1,20 @@
 import { FC, useEffect, useMemo, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
 
 import { QueryKey } from '@tanstack/react-query'
 import {
+  Box,
   ColumnConfig,
   DropdownButton,
   Filter,
   FilterRef,
   Icon,
-  SelectField,
+  MinimalButton,
   Stack,
   Table,
   TableRef,
   Text,
 } from 'design-system'
+import { useNavigate } from 'react-router-dom'
 import {
   useListProjectRevisions,
   useListProjectTags,
@@ -31,6 +32,8 @@ import {
   EditPhraseKeyModal,
   EditPhraseKeyModalRef,
 } from '../EditPhraseKeyModal'
+import { ExportModal, ExportModalRef } from '../ExportModal'
+import { ExportToFileModal, ExportToFileModalRef } from '../ExportToFileModal'
 import { ListTagsModal, ListTagsModalRef } from '../ListTagsModal'
 import { Search } from '../Search'
 import { TagsCell } from '../TagsCell'
@@ -48,7 +51,6 @@ type StateFunction = (state: State) => State
 interface PhrasesTableProps {
   isLoading: boolean
   project: Components.Schemas.Project
-  revisionId: string
   phrases: Components.Schemas.PhraseItem[]
   phrasesTotalCount: number
   translated: string | undefined
@@ -66,7 +68,6 @@ interface PhrasesTableProps {
 export const PhrasesTable: FC<PhrasesTableProps> = ({
   isLoading,
   project,
-  revisionId,
   phrases,
   phrasesTotalCount,
   phrasesQueryKey,
@@ -84,19 +85,21 @@ export const PhrasesTable: FC<PhrasesTableProps> = ({
     Components.Schemas.PhraseItem[]
   >([])
   const { openCreateTag } = useModals()
+  const navigate = useNavigate()
   const tableRef = useRef<TableRef>(null!)
   const { getName } = useReferenceableAccounts()
-  const { key: workspaceKey, id: workspaceId } = useCurrentWorkspace()
+  const { id: workspaceId, key: workspaceKey } = useCurrentWorkspace()
   const { data: languages = [] } = useListWorkspaceLanguages({
     queryParams: { workspaceId },
   })
-  const navigate = useNavigate()
   const formatter = useFormatter()
   const { data: revisions } = useListProjectRevisions({
     queryParams: { projectId: project.id, state: 'open' },
   })
   const filterRef = useRef<FilterRef>(null!)
   const editPhraseKeyModalRef = useRef<EditPhraseKeyModalRef>(null!)
+  const exportToFileModalRef = useRef<ExportToFileModalRef>(null!)
+  const exportModalRef = useRef<ExportModalRef>(null!)
   const listTagsModalRef = useRef<ListTagsModalRef>(null!)
   const [localKey, setLocalKey] = useState('')
   const { data: tagsData } = useListProjectTags({
@@ -252,34 +255,16 @@ export const PhrasesTable: FC<PhrasesTableProps> = ({
         onTagDeleted={() => {}}
       />
       <EditPhraseKeyModal ref={editPhraseKeyModalRef} />
+      <ExportToFileModal ref={exportToFileModalRef} />
+      <ExportModal
+        ref={exportModalRef}
+        projectId={project.id}
+        languageId={project.languages.at(0)?.id ?? 'languageId'}
+        revisionId={project.masterRevisionId}
+      />
 
       <Stack direction="row" alignItems="center" justifyContent="space-between">
         <Stack direction="row" alignItems="center" spacing="$space60">
-          <Stack direction="row" alignItems="center" spacing="$space20">
-            <SelectField
-              label="Revision"
-              hideLabel
-              options={revisionOptions}
-              value={revisionId}
-              onChange={revision =>
-                navigate(
-                  routes.projectPhrases.url({
-                    pathParams: {
-                      workspaceKey,
-                      projectId: project.id,
-                      revisionId: revision?.value ?? '',
-                    },
-                  }),
-                )
-              }
-              headerLabel="Switch revisions"
-              // footerAction={{
-              //   label: 'Create revision',
-              //   onAction: () => {},
-              // }}
-            />
-          </Stack>
-
           <Stack direction="row" spacing="$space40" alignItems="center">
             <Icon src="translate" color="$gray12" size={16} />
 
@@ -325,7 +310,53 @@ export const PhrasesTable: FC<PhrasesTableProps> = ({
           </button>
         </Stack>
 
-        <Stack direction="row" alignItems="center" spacing="$space40">
+        <Stack direction="row" alignItems="center" spacing="$space0">
+          <MinimalButton
+            icon="upload_file"
+            onAction={() => {
+              navigate(
+                routes.projectImportFromFile.url({
+                  pathParams: {
+                    workspaceKey,
+                    projectId: project.id,
+                  },
+                }),
+              )
+            }}
+          >
+            Import
+          </MinimalButton>
+
+          <DropdownButton
+            icon="cloud_upload"
+            label="Export"
+            variation="minimal"
+            items={[
+              {
+                label: 'To a file',
+                icon: 'file',
+                onSelect: () => exportToFileModalRef.current.open({ project }),
+              },
+              {
+                label: 'To a destination',
+                icon: 'cloud_upload',
+                onSelect: () =>
+                  navigate(
+                    routes.projectDestinations.url({
+                      pathParams: {
+                        workspaceKey,
+                        projectId: project.id,
+                      },
+                    }),
+                  ),
+              },
+              {
+                label: 'Custom integrations',
+                icon: 'code',
+                onSelect: () => exportModalRef.current.open(),
+              },
+            ]}
+          />
           <Filter
             ref={filterRef}
             onSelect={value => {
@@ -396,10 +427,12 @@ export const PhrasesTable: FC<PhrasesTableProps> = ({
             ]}
           />
 
-          <Search
-            onChange={search.onSearch}
-            initialValue={search.initialValue}
-          />
+          <Box paddingLeft="$space80">
+            <Search
+              onChange={search.onSearch}
+              initialValue={search.initialValue}
+            />
+          </Box>
         </Stack>
       </Stack>
 

@@ -1,7 +1,7 @@
 import { Menu, MenuButton, MenuItem, MenuList } from '@reach/menu-button'
 import { FC } from 'react'
 
-import { globalCss, keyframes } from '../stitches'
+import { globalCss, keyframes, styled } from '../stitches'
 import { Box } from './Box'
 import { Icon, IconName } from './Icon'
 import { Spinner } from './Spinner'
@@ -93,7 +93,7 @@ export const globalStyles = globalCss({
       backgroundColor: '$gray2',
     },
     '&:hover,&:focus': {
-      backgroundColor: '$gray2',
+      backgroundColor: '$gray3',
     },
     '&:active': {
       backgroundColor: '$gray3',
@@ -143,6 +143,8 @@ export const globalStyles = globalCss({
   },
 })
 
+const Text = styled('span', {})
+
 export const DropdownButton: FC<DropdownButtonProps> = ({
   variation,
   isLoading,
@@ -178,7 +180,15 @@ export const DropdownButton: FC<DropdownButtonProps> = ({
             size={20}
             color={variation === 'primary' ? '$white' : '$gray10'}
           />
-          {label && <span>{label}</span>}
+          {label && (
+            <Text
+              css={{
+                color: variation === 'primary' ? '$white' : '$gray10',
+              }}
+            >
+              {label}
+            </Text>
+          )}
         </Stack>
       </MenuButton>
 

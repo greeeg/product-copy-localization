@@ -22,10 +22,9 @@ import { ImportFromFile } from './screens/ImportFromFile'
 import { Editor } from './screens/PhraseEditor/Editor'
 import {
   Project,
+  Destinations as ProjectDestinations,
   EmailLayouts as ProjectEmailLayouts,
   EmailTemplates as ProjectEmailTemplates,
-  Export as ProjectExport,
-  Import as ProjectImport,
   Phrases as ProjectPhrases,
   Settings as ProjectSettings,
   UXWriting as ProjectUXWriting,
@@ -225,8 +224,10 @@ export const Workspace = () => {
                   path="/:workspaceKey/projects/:projectId"
                   element={<Project />}
                 >
-                  <Route path="import" element={<ProjectImport />} />
-                  <Route path="export" element={<ProjectExport />} />
+                  <Route
+                    path="destinations"
+                    element={<ProjectDestinations />}
+                  />
                   <Route path="ux-writing" element={<ProjectUXWriting />} />
                   <Route
                     path="email-layouts"

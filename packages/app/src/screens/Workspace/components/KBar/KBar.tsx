@@ -353,14 +353,8 @@ export const KBar = () => {
         }),
       },
       {
-        label: 'Go to Project Import',
-        path: routes.projectImport.url({
-          pathParams: { workspaceKey, projectId: project.id },
-        }),
-      },
-      {
-        label: 'Go to Project Export',
-        path: routes.projectExport.url({
+        label: 'Go to Project Destinations',
+        path: routes.projectDestinations.url({
           pathParams: { workspaceKey, projectId: project.id },
         }),
       },
