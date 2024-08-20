@@ -94,9 +94,7 @@ export const AutotranslateButton = ({
       language.content.length > 0 &&
       language.languageId !== currentValue.languageId,
   )
-  const autoTranslationDisabled =
-    !sourceLanguageId ||
-    (!!currentValue.content && currentValue.content.length > 0)
+  const autoTranslationDisabled = !sourceLanguageId
 
   useOutsideClick(contentRef, () => {
     if (isAutotranslating) {

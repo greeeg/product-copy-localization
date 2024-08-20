@@ -103,6 +103,7 @@ export const Main = ({
       },
     })
       .then(() => {
+        setInitialState(state)
         toast('success', {
           title: 'Phrase translations updated',
         })
@@ -192,7 +193,7 @@ export const Main = ({
               <Stack
                 direction="column"
                 spacing="$space200"
-                paddingBottom="$space300"
+                paddingBottom="$space600"
               >
                 {(project.languages ?? []).map((language, index) => (
                   <Form
