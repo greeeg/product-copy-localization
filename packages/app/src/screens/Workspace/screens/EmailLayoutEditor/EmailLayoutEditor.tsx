@@ -19,6 +19,10 @@ import { TOOLBAR_HEIGHT, Toolbar } from '../../components/EmailEditor/Toolbar'
 import { useEmailLayoutPreview } from '../../components/EmailEditor/hooks'
 import { Mode } from '../../components/EmailEditor/types'
 import {
+  ExamplesModal,
+  ExamplesModalRef,
+} from '../EmailTemplateEditor/components/ExamplesModal/ExamplesModal'
+import {
   UpdateEmailLayoutModal,
   UpdateEmailLayoutModalRef,
 } from './components/UpdateEmailLayoutModal'
@@ -28,6 +32,7 @@ export const EmailLayoutEditor = () => {
   const updateEmailLayoutModalRef = useRef<UpdateEmailLayoutModalRef>(null!)
   const [mode, setMode] = useState<Mode>('code')
   const params = useParams<'projectId' | 'layoutId'>()
+  const examplesModalRef = useRef<ExamplesModalRef>(null!)
   const { data: project } = useGetProject({
     queryParams: {
       id: params.projectId!,
@@ -140,17 +145,27 @@ export const EmailLayoutEditor = () => {
           isLoading: isPending,
         }}
       >
-        <MinimalButton
-          icon="settings"
-          onAction={() => {
-            updateEmailLayoutModalRef.current.open({
-              key: layout.key,
-              description: layout.description,
-            })
-          }}
-        >
-          Settings
-        </MinimalButton>
+        <Stack direction="row" alignItems="center" spacing="$space20">
+          <MinimalButton
+            icon="settings"
+            onAction={() => {
+              updateEmailLayoutModalRef.current.open({
+                key: layout.key,
+                description: layout.description,
+              })
+            }}
+          >
+            Settings
+          </MinimalButton>
+          <MinimalButton
+            icon="dashboard"
+            onAction={() => {
+              examplesModalRef.current.open()
+            }}
+          >
+            Explore examples
+          </MinimalButton>
+        </Stack>
       </Toolbar>
 
       <PanelGroup
@@ -182,6 +197,8 @@ export const EmailLayoutEditor = () => {
           onChangePreviewOption={onChangePreviewOption}
         />
       </PanelGroup>
+
+      <ExamplesModal ref={examplesModalRef} onSelect={setValue} />
 
       <UpdateEmailLayoutModal
         ref={updateEmailLayoutModalRef}
