@@ -5,7 +5,6 @@
   "scripts": {
     "start": "vite",
     "build": "vite build",
-    "build:cdn": "CDN_BASE_URL=https://assets.recontent.app/ vite build && ./scripts/clean_up_dist.sh",
     "generate-routes": "tsx scripts/routing.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives",
