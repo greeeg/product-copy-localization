@@ -13,7 +13,7 @@ COPY --chown=node:node ./packages/file-formats/package.json ./packages/file-form
 COPY --chown=node:node ./packages/email-renderer/package.json ./packages/email-renderer/package.json
 COPY --chown=node:node ./packages/app/package.json ./packages/app/package.json
 
-RUN yarn install --frozen-lockfile
+RUN yarn install --frozen-lockfile --network-timeout 1000000
 
 COPY --chown=node:node . .
 
@@ -63,7 +63,7 @@ COPY --chown=node:node ./packages/email-renderer/package.json ./packages/email-r
 COPY --chown=node:node ./packages/db/package.json ./packages/db/package.json
 COPY --chown=node:node ./packages/db/schema.prisma ./packages/db/schema.prisma
 
-RUN yarn install --production
+RUN yarn install --production --network-timeout 1000000
 
 RUN yarn workspace db generate
 
