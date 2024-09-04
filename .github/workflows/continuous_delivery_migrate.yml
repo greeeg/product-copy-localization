@@ -1,4 +1,4 @@
-name: Continuous delivery App
+name: Continuous delivery Migrate
 
 on:
   push:
