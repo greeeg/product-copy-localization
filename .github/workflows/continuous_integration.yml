@@ -3,33 +3,12 @@ name: Continuous integration
 on: push
 
 jobs:
-  docker_build:
-    name: Docker build
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up QEMU
-        uses: docker/setup-qemu-action@v3
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Build and push
-        uses: docker/build-push-action@v5
-        with:
-          context: .
-          push: false
-          file: docker/Dockerfile
-
   continuous_integration:
     name: Continuous integration
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
 
       - name: Cache node modules
         uses: actions/cache@v2
@@ -86,3 +65,16 @@ jobs:
 
       - name: Test file-formats
         run: yarn workspace @recontentapp/file-formats test
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: false
+          file: docker/Dockerfile
