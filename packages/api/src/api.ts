@@ -34,6 +34,13 @@ async function bootstrap() {
               ? [process.env.ASSETS_CDN_DOMAIN]
               : []),
           ],
+          manifestSrc: [
+            "'self'",
+            ...(process.env.ASSETS_CDN_DOMAIN
+              ? [process.env.ASSETS_CDN_DOMAIN]
+              : []),
+          ],
+          workerSrc: ["'self'", 'blob:'],
           imgSrc: [
             `'self'`,
             `data:`,

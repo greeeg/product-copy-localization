@@ -1,5 +1,4 @@
 import react from '@vitejs/plugin-react'
-import path from 'path'
 import { defineConfig, RenderBuiltAssetUrl } from 'vite'
 
 type RenderBuiltUrlBuilder = (cdnBaseUrl: string) => RenderBuiltAssetUrl
@@ -9,11 +8,9 @@ type RenderBuiltUrlBuilder = (cdnBaseUrl: string) => RenderBuiltAssetUrl
  */
 const renderBuiltUrlBuilder: RenderBuiltUrlBuilder =
   (cdnBaseUrl: string) =>
-  (filename, { type, hostId }) => {
+  (filename, { type }) => {
     if (type === 'public') {
       return { relative: true }
-    } else if (path.extname(hostId) === '.js') {
-      return { runtime: `window.__assetsPath(${JSON.stringify(filename)})` }
     } else {
       return cdnBaseUrl + filename
     }
