@@ -22,6 +22,7 @@ async function bootstrap() {
           scriptSrc: [
             "'self'",
             "'unsafe-inline'",
+            '*.jsdelivr.net',
             ...(process.env.ASSETS_CDN_DOMAIN
               ? [process.env.ASSETS_CDN_DOMAIN]
               : []),
@@ -36,6 +37,7 @@ async function bootstrap() {
           imgSrc: [
             `'self'`,
             `data:`,
+            '*.githubusercontent.com',
             ...(process.env.ASSETS_CDN_DOMAIN
               ? [process.env.ASSETS_CDN_DOMAIN]
               : []),
