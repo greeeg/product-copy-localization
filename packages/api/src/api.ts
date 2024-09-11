@@ -14,7 +14,30 @@ async function bootstrap() {
     // Used for webhook signature verification
     rawBody: true,
   })
-  app.use(helmet())
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          defaultSrc: ["'self'"],
+          scriptSrc: [
+            "'self'",
+            "'unsafe-inline'",
+            ...(process.env.ASSETS_CDN_DOMAIN
+              ? [process.env.ASSETS_CDN_DOMAIN]
+              : []),
+          ],
+          connectSrc: [
+            "'self'",
+            "'unsafe-inline'",
+            ...(process.env.ASSETS_CDN_DOMAIN
+              ? [process.env.ASSETS_CDN_DOMAIN]
+              : []),
+          ],
+          imgSrc: [`'self'`, `data:`],
+        },
+      },
+    }),
+  )
   app.enableCors({
     origin: true,
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
