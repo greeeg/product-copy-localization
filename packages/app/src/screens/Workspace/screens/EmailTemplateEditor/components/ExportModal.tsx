@@ -41,7 +41,7 @@ export const ExportModal = forwardRef<ExportModalRef, Props>(({ id }, ref) => {
   -X POST \\
   -H 'Content-Type: application/json' \\
   -H 'Authorization: Bearer API_TOKEN' \\
-  'https://api.recontent.app/public/email-template-exports' \\
+  'https://app.recontent.app/public/email-template-exports' \\
   -d '{ "id": "${id}", "format": "html" }'`
 
   const cliCode = `npm install -g @recontentapp/cli

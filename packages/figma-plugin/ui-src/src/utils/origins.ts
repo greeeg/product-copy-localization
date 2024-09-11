@@ -10,7 +10,7 @@ const isValidCustomOrigin = (origin: string) => {
 }
 
 const defaultURLs = {
-  api: 'https://api.recontent.app/figma-plugin',
+  api: 'https://app.recontent.app/figma-plugin',
   app: 'https://app.recontent.app',
 }
 

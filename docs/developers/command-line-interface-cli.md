@@ -21,7 +21,7 @@ recontentapp --version
 
 In order to authenticate requests made to the Recontent.app API, define a `RECONTENT_API_KEY` environment variable. API keys can be generated from your workspace integrations settings.
 
-If you use a self-hosted version of Recontent.app, make sure to also define a `RECONTENT_API_URL` environment variable (defaults to `https://api.recontent.app/public`).
+If you use a self-hosted version of Recontent.app, make sure to also define a `RECONTENT_API_URL` environment variable (defaults to `https://app.recontent.app/public`).
 
 ### Using the CLI
 
