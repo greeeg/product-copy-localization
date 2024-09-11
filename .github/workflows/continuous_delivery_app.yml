@@ -54,6 +54,8 @@ jobs:
 
       - name: Build app
         run: yarn workspace app build
+        env:
+          VITE_APP_API_URL: /private
 
       - name: Prepare
         run: |

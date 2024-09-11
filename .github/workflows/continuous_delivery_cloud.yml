@@ -47,6 +47,7 @@ jobs:
         run: yarn workspace app build
         env:
           CDN_BASE_URL: https://assets.recontent.app/
+          VITE_APP_API_URL: /private
 
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v3

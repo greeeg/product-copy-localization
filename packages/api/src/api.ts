@@ -33,7 +33,13 @@ async function bootstrap() {
               ? [process.env.ASSETS_CDN_DOMAIN]
               : []),
           ],
-          imgSrc: [`'self'`, `data:`],
+          imgSrc: [
+            `'self'`,
+            `data:`,
+            ...(process.env.ASSETS_CDN_DOMAIN
+              ? [process.env.ASSETS_CDN_DOMAIN]
+              : []),
+          ],
         },
       },
     }),
