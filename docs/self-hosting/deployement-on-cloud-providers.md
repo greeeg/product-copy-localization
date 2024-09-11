@@ -39,7 +39,7 @@ Here's an example step-by-step guide to follow on Digital Ocean to run Recontent
 - Click "Create App"
 - Select "GitHub Container Registry" as service provider
 - Enter "recontentapp/recontentapp" as Repository
-- Enter "0.7.0" as Image tag
+- Enter "0.8.0" as Image tag
 - Click "Next"
 - Ensure "Web Service" is selected as Resource Type
 - Click "Next"

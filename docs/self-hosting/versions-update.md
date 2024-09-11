@@ -14,10 +14,10 @@ A `recontentapp-migrate` docker image is available to migrate an existing Recont
 
 ```
 # Pull Docker image
-docker pull recontentapp/recontentapp-migrate:0.7.0
+docker pull recontentapp/recontentapp-migrate:0.8.0
 
 # Run migrations against database
-docker run --env DATABASE_URL="postgres://postgres:postgres@host.docker.internal:6033/recontentapp" recontentapp/recontentapp-migrate:0.7.0
+docker run --env DATABASE_URL="postgres://postgres:postgres@host.docker.internal:6033/recontentapp" recontentapp/recontentapp-migrate:0.8.0
 ```
 
 ### 3. Update your running docker container
