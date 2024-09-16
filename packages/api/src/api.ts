@@ -21,6 +21,7 @@ async function bootstrap() {
           defaultSrc: ["'self'"],
           scriptSrc: [
             "'self'",
+            "'unsafe-eval'",
             "'unsafe-inline'",
             '*.jsdelivr.net',
             ...(process.env.ASSETS_CDN_DOMAIN
