@@ -10,6 +10,6 @@ export const Public = () => (
     <Route path="/sign-up" element={<SignUp />} />
     <Route path="/sign-in" element={<SignIn />} />
     <Route path="/forgot-password" element={<ForgotPassword />} />
-    <Route path="*" element={<Redirect to="/sign-up" />} />
+    <Route path="*" element={<Redirect to="/sign-in" />} />
   </Routes>
 )

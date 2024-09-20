@@ -11,6 +11,7 @@ import {
 
 import { toast } from 'design-system'
 import { getAPIClient } from '../generated/apiClient'
+import { queryClient } from '../queryClient'
 import { CurrentUser, Status } from './types'
 
 export interface AuthContext {
@@ -104,6 +105,7 @@ export const AuthProvider: FC<{ children?: ReactNode }> = ({ children }) => {
 
   const signOut = useCallback(() => {
     localStorage.removeItem(LOCAL_STORAGE_KEY)
+    queryClient.clear()
     setAccessToken(null)
     setCurrentUser(null)
     setStatus('idle')
