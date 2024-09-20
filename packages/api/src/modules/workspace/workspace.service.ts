@@ -376,7 +376,12 @@ export class WorkspaceService {
     pagination,
   }: ListWorkspaceAccountsParams) {
     const workspaceAccess = requester.getWorkspaceAccessOrThrow(workspaceId)
-    workspaceAccess.hasAbilityOrThrow('members:manage')
+
+    if (type === 'service') {
+      workspaceAccess.hasAbilityOrThrow('integrations:manage')
+    } else {
+      workspaceAccess.hasAbilityOrThrow('members:manage')
+    }
 
     const { limit, offset, pageSize, page } = pagination
     const [accounts, count] = await Promise.all([

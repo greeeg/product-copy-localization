@@ -78,18 +78,13 @@ export const Sidebar: FC = () => {
       pageSize: 50,
     },
   })
-  const canManageLanguages = useHasAbility('languages:manage')
   const canManageMembers = useHasAbility('members:manage')
-  const canManageIntegrations = useHasAbility('integrations:manage')
   const feedbacksModalRef = useRef<FeedbacksModalRef>(null!)
-
-  const canAdmin =
-    canManageMembers || canManageLanguages || canManageIntegrations
 
   const actionsList = useMemo(() => {
     const list: ActionButtonProps[] = []
 
-    if (canAdmin) {
+    if (canManageMembers) {
       list.push({
         name: 'Settings & Members',
         icon: 'settings',
@@ -100,10 +95,21 @@ export const Sidebar: FC = () => {
             }),
           ),
       })
+    } else {
+      list.push({
+        name: 'Settings',
+        icon: 'settings',
+        onAction: () =>
+          navigate(
+            routes.workspaceSettingsGlossaries.url({
+              pathParams: { workspaceKey },
+            }),
+          ),
+      })
     }
 
     return list
-  }, [canAdmin, navigate, workspaceKey])
+  }, [canManageMembers, navigate, workspaceKey])
 
   return (
     <Container>

@@ -36,7 +36,14 @@ export class WorkspaceAccess {
     const abilities: Components.Schemas.WorkspaceAbility[] = ['workspace:read']
 
     if (this.workspaceAccount.userId !== null) {
-      abilities.push('workspace:write')
+      abilities.push(
+        'workspace:write',
+        'projects:destinations:manage',
+        'glossaries:manage',
+        'prompts:manage',
+        'languages:manage',
+        'integrations:manage',
+      )
     }
 
     if (
@@ -47,14 +54,7 @@ export class WorkspaceAccess {
     }
 
     if (this.workspaceAccount.role === 'owner') {
-      abilities.push(
-        'members:manage',
-        'glossaries:manage',
-        'prompts:manage',
-        'languages:manage',
-        'integrations:manage',
-        'projects:destinations:manage',
-      )
+      abilities.push('members:manage')
     }
 
     if (this.systemConfig.ai.available) {
