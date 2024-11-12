@@ -50,6 +50,24 @@ enum DestinationSyncFrequency {
   weekly   @map("weekly")
 }
 
+enum TaskState {
+  open   @map("open")
+  closed @map("closed")
+}
+
+enum TaskStateReason {
+  to_do       @map("to_do")
+  in_progress @map("in_progress")
+  in_review   @map("in_review")
+  completed   @map("completed")
+  cancelled   @map("cancelled")
+}
+
+enum Commentable {
+  task   @map("task")
+  phrase @map("phrase")
+}
+
 model User {
   id                String             @id @default(uuid()) @db.VarChar()
   firstName         String             @db.VarChar()
@@ -105,6 +123,7 @@ model Workspace {
   taggables                            Taggable[]
   figmaFiles                           FigmaFile[]
   figmaTexts                           FigmaText[]
+  tasks                                Task[]
   prompts                              Prompt[]
   glossaries                           Glossary[]
   glossaryTerms                        GlossaryTerm[]
@@ -114,6 +133,8 @@ model Workspace {
   emailTemplates                       EmailTemplate[]
   emailVariables                       EmailVariable[]
   emailVariableTranslations            EmailVariableTranslation[]
+  comments                             Comment[]
+  notifications                        Notification[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -145,17 +166,20 @@ model WorkspaceBillingSettings {
 }
 
 model WorkspaceAccount {
-  id            String               @id @default(uuid()) @db.VarChar()
-  workspaceId   String               @db.VarChar()
-  type          WorkspaceAccountType
-  role          WorkspaceAccountRole
-  userId        String?              @db.VarChar()
-  serviceId     String?              @db.VarChar()
-  apiKey        String?              @db.VarChar()
-  user          User?                @relation(fields: [userId], references: [id])
-  service       Service?             @relation(fields: [serviceId], references: [id])
-  workspace     Workspace            @relation(fields: [workspaceId], references: [id])
-  aiUsageEvents AIUsageEvent[]
+  id              String               @id @default(uuid()) @db.VarChar()
+  workspaceId     String               @db.VarChar()
+  type            WorkspaceAccountType
+  role            WorkspaceAccountRole
+  userId          String?              @db.VarChar()
+  serviceId       String?              @db.VarChar()
+  apiKey          String?              @db.VarChar()
+  user            User?                @relation(fields: [userId], references: [id])
+  service         Service?             @relation(fields: [serviceId], references: [id])
+  workspace       Workspace            @relation(fields: [workspaceId], references: [id])
+  aiUsageEvents   AIUsageEvent[]
+  commentMentions CommentMention[]
+  notifications   Notification[]
+  tasks           AssigneeOnTask[]
 
   invitedBy String?   @db.VarChar()
   blockedBy String?   @db.VarChar()
@@ -192,6 +216,7 @@ model Language {
   name                      String                     @db.VarChar()
   workspace                 Workspace                  @relation(fields: [workspaceId], references: [id])
   projects                  Project[]                  @relation("projects_languages")
+  tasks                     TargetLanguageOnTask[]
   phraseTranslations        PhraseTranslation[]
   glossaryTermTranslations  GlossaryTermTranslation[]
   emailVariableTranslations EmailVariableTranslation[]
@@ -299,6 +324,7 @@ model Project {
   figmaFiles     FigmaFile[]
   emailLayouts   EmailLayout[]
   emailTemplates EmailTemplate[]
+  tasks          Task[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -322,6 +348,7 @@ model ProjectRevision {
   phraseTranslations PhraseTranslation[]
   destinations       Destination[]
   figmaFiles         FigmaFile[]
+  tasks              Task[]
 
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
@@ -344,7 +371,9 @@ model Phrase {
   workspace    Workspace           @relation(fields: [workspaceId], references: [id])
   translations PhraseTranslation[]
   taggables    Taggable[]          @relation("phrase_tags")
+  comments     Comment[]           @relation("phrase_comments")
   figmaTexts   FigmaText[]
+  tasks        PhraseInTask[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -666,4 +695,118 @@ model EmailVariableTranslation {
 
   @@unique([variableId, languageId])
   @@map("email_variable_translations")
+}
+
+model Task {
+  id               String          @id @default(uuid()) @db.VarChar()
+  workspaceId      String          @db.VarChar()
+  projectId        String          @db.VarChar()
+  revisionId       String          @db.VarChar()
+  parentTaskId     String?         @db.VarChar()
+  sourceLanguageId String?         @db.VarChar()
+  state            TaskState       @default(open)
+  stateReason      TaskStateReason @default(to_do)
+  name             String          @db.VarChar()
+  description      String?         @db.VarChar()
+  dueDate          DateTime?
+
+  workspace       Workspace              @relation(fields: [workspaceId], references: [id])
+  project         Project                @relation(fields: [projectId], references: [id])
+  revision        ProjectRevision        @relation(fields: [revisionId], references: [id])
+  parentTask      Task?                  @relation("parent_task", fields: [parentTaskId], references: [id])
+  subTasks        Task[]                 @relation("parent_task")
+  comments        Comment[]              @relation("task_comments")
+  phrases         PhraseInTask[]
+  targetLanguages TargetLanguageOnTask[]
+  assignees       AssigneeOnTask[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  createdBy String   @db.VarChar()
+  updatedBy String?  @db.VarChar()
+
+  @@map("tasks")
+}
+
+model AssigneeOnTask {
+  taskId    String           @db.VarChar()
+  accountId String           @db.VarChar()
+  task      Task             @relation(fields: [taskId], references: [id])
+  account   WorkspaceAccount @relation(fields: [accountId], references: [id])
+
+  @@id([taskId, accountId])
+  @@map("assignees_tasks")
+}
+
+model TargetLanguageOnTask {
+  taskId     String   @db.VarChar()
+  languageId String   @db.VarChar()
+  task       Task     @relation(fields: [taskId], references: [id])
+  language   Language @relation(fields: [languageId], references: [id])
+
+  @@id([taskId, languageId])
+  @@map("target_language_tasks")
+}
+
+model PhraseInTask {
+  taskId   String @db.VarChar()
+  phraseId String @db.VarChar()
+  task     Task   @relation(fields: [taskId], references: [id])
+  phrase   Phrase @relation(fields: [phraseId], references: [id])
+
+  createdAt DateTime  @default(now())
+  createdBy String    @db.VarChar()
+  doneBy    String?
+  doneAt    DateTime?
+
+  @@id([taskId, phraseId])
+  @@map("phrases_tasks")
+}
+
+model Comment {
+  id              String           @id @default(uuid()) @db.VarChar()
+  workspaceId     String           @db.VarChar()
+  commentableId   String?          @db.VarChar()
+  content         String
+  resolved        Boolean          @default(false)
+  commentableType Commentable
+  task            Task?            @relation("task_comments", fields: [commentableId], references: [id], map: "task_commentableId")
+  phrase          Phrase?          @relation("phrase_comments", fields: [commentableId], references: [id], map: "phrase_commentableId")
+  workspace       Workspace        @relation(fields: [workspaceId], references: [id])
+  mentions        CommentMention[]
+
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  resolvedAt DateTime?
+  createdBy  String    @db.VarChar()
+  updatedBy  String?   @db.VarChar()
+
+  @@map("comments")
+}
+
+model CommentMention {
+  commentId String           @db.VarChar()
+  accountId String           @db.VarChar()
+  comment   Comment          @relation(fields: [commentId], references: [id])
+  account   WorkspaceAccount @relation(fields: [accountId], references: [id])
+
+  @@id([commentId, accountId])
+  @@map("comment_mentions")
+}
+
+model Notification {
+  id                 String           @id @default(uuid()) @db.VarChar()
+  workspaceId        String           @db.VarChar()
+  recipientAccountId String           @db.VarChar()
+  senderAccountId    String?          @db.VarChar()
+  type               String           @db.VarChar()
+  resourceId         String           @db.VarChar()
+  seen               Boolean          @default(false)
+  workspace          Workspace        @relation(fields: [workspaceId], references: [id])
+  recipient          WorkspaceAccount @relation(fields: [recipientAccountId], references: [id])
+
+  createdAt DateTime  @default(now())
+  seenAt    DateTime?
+
+  @@map("notifications")
 }
